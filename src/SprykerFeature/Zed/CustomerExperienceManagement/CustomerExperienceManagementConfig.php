@@ -24,6 +24,8 @@ class CustomerExperienceManagementConfig extends AbstractBundleConfig
 
     public const string IMPORT_TYPE_CUSTOMER_GROUP_CUSTOMER = 'customer-group-customer';
 
+    public const string IMPORT_TYPE_CUSTOMER_GROUP_PRODUCT_LIST = 'customer-group-product-list';
+
     /**
      * @var int<1, max>
      */
@@ -48,6 +50,8 @@ class CustomerExperienceManagementConfig extends AbstractBundleConfig
     protected const string IMPORT_FILE_NAME_CUSTOMER_GROUP_COMPANY_BUSINESS_UNIT = 'customer_group_to_company_business_unit.csv';
 
     protected const string IMPORT_FILE_NAME_CUSTOMER_GROUP_CUSTOMER = 'customer_group_to_customer.csv';
+
+    protected const string IMPORT_FILE_NAME_CUSTOMER_GROUP_PRODUCT_LIST = 'customer_group_to_product_list.csv';
 
     protected const string SORT_FIELD_NAME = 'name';
 
@@ -174,6 +178,22 @@ class CustomerExperienceManagementConfig extends AbstractBundleConfig
         return (new DataImporterDataSourceConfigurationTransfer())
             ->setImportType(static::IMPORT_TYPE_CUSTOMER_GROUP_COMPANY_BUSINESS_UNIT)
             ->setFileName(static::IMPORT_FILE_NAME_CUSTOMER_GROUP_COMPANY_BUSINESS_UNIT)
+            ->setModuleName(static::MODULE_NAME);
+    }
+
+    /**
+     * Specification:
+     * - Returns the data importer configuration of the customer group to product list assignments.
+     * - The source is the module's `customer_group_to_product_list.csv`.
+     * - The `source` of a data import YAML entry replaces it.
+     *
+     * @api
+     */
+    public function getCustomerGroupProductListDataImporterConfiguration(): DataImporterDataSourceConfigurationTransfer
+    {
+        return (new DataImporterDataSourceConfigurationTransfer())
+            ->setImportType(static::IMPORT_TYPE_CUSTOMER_GROUP_PRODUCT_LIST)
+            ->setFileName(static::IMPORT_FILE_NAME_CUSTOMER_GROUP_PRODUCT_LIST)
             ->setModuleName(static::MODULE_NAME);
     }
 

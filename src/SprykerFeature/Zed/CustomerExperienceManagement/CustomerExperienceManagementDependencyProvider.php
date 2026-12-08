@@ -13,9 +13,11 @@ use Orm\Zed\Company\Persistence\SpyCompanyQuery;
 use Orm\Zed\CompanyBusinessUnit\Persistence\SpyCompanyBusinessUnitQuery;
 use Orm\Zed\CompanyUser\Persistence\SpyCompanyUserQuery;
 use Orm\Zed\CustomerGroup\Persistence\SpyCustomerGroupToCustomerQuery;
+use Orm\Zed\ProductList\Persistence\SpyProductListQuery;
 use Spryker\Zed\Company\Business\CompanyFacadeInterface;
 use Spryker\Zed\CompanyBusinessUnit\Business\CompanyBusinessUnitFacadeInterface;
 use Spryker\Zed\Customer\Business\CustomerFacadeInterface;
+use Spryker\Zed\CustomerGroup\Business\CustomerGroupFacadeInterface;
 use Spryker\Zed\Kernel\AbstractBundleDependencyProvider;
 use Spryker\Zed\Kernel\Container;
 
@@ -28,6 +30,10 @@ class CustomerExperienceManagementDependencyProvider extends AbstractBundleDepen
     public const string PROPEL_QUERY_CUSTOMER_GROUP_TO_CUSTOMER = 'PROPEL_QUERY_CUSTOMER_GROUP_TO_CUSTOMER';
 
     public const string PROPEL_QUERY_COMPANY_USER = 'PROPEL_QUERY_COMPANY_USER';
+
+    public const string PROPEL_QUERY_PRODUCT_LIST = 'PROPEL_QUERY_PRODUCT_LIST';
+
+    public const string FACADE_CUSTOMER_GROUP = 'FACADE_CUSTOMER_GROUP';
 
     public const string FACADE_CUSTOMER = 'FACADE_CUSTOMER';
 
@@ -42,6 +48,7 @@ class CustomerExperienceManagementDependencyProvider extends AbstractBundleDepen
         $container = $this->addCustomerFacade($container);
         $container = $this->addCompanyFacade($container);
         $container = $this->addCompanyBusinessUnitFacade($container);
+        $container = $this->addCustomerGroupFacade($container);
 
         return $container;
     }
@@ -52,6 +59,7 @@ class CustomerExperienceManagementDependencyProvider extends AbstractBundleDepen
 
         $container = $this->addCompanyPropelQuery($container);
         $container = $this->addCompanyBusinessUnitPropelQuery($container);
+        $container = $this->addProductListPropelQuery($container);
 
         return $container;
     }
@@ -64,6 +72,7 @@ class CustomerExperienceManagementDependencyProvider extends AbstractBundleDepen
         $container = $this->addCompanyBusinessUnitPropelQuery($container);
         $container = $this->addCustomerGroupToCustomerPropelQuery($container);
         $container = $this->addCompanyUserPropelQuery($container);
+        $container = $this->addProductListPropelQuery($container);
 
         return $container;
     }
@@ -126,6 +135,24 @@ class CustomerExperienceManagementDependencyProvider extends AbstractBundleDepen
     {
         $container->set(static::PROPEL_QUERY_CUSTOMER_GROUP_TO_CUSTOMER, $container->factory(function (): SpyCustomerGroupToCustomerQuery {
             return SpyCustomerGroupToCustomerQuery::create();
+        }));
+
+        return $container;
+    }
+
+    protected function addCustomerGroupFacade(Container $container): Container
+    {
+        $container->set(static::FACADE_CUSTOMER_GROUP, static function (Container $container): CustomerGroupFacadeInterface {
+            return $container->getLocator()->customerGroup()->facade();
+        });
+
+        return $container;
+    }
+
+    protected function addProductListPropelQuery(Container $container): Container
+    {
+        $container->set(static::PROPEL_QUERY_PRODUCT_LIST, $container->factory(function (): SpyProductListQuery {
+            return SpyProductListQuery::create();
         }));
 
         return $container;

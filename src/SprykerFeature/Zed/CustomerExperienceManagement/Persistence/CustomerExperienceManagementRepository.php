@@ -17,11 +17,14 @@ use Generated\Shared\Transfer\CustomerGroupCompanyCollectionTransfer;
 use Generated\Shared\Transfer\CustomerGroupCompanyConditionsTransfer;
 use Generated\Shared\Transfer\CustomerGroupCompanyCriteriaTransfer;
 use Generated\Shared\Transfer\PaginationTransfer;
+use Generated\Shared\Transfer\ProductListTransfer;
 use Orm\Zed\Company\Persistence\Map\SpyCompanyTableMap;
 use Orm\Zed\CompanyBusinessUnit\Persistence\Map\SpyCompanyBusinessUnitTableMap;
 use Orm\Zed\CompanyUser\Persistence\Map\SpyCompanyUserTableMap;
 use Orm\Zed\CustomerExperienceManagement\Persistence\Map\SpyCustomerGroupToCompanyBusinessUnitTableMap;
 use Orm\Zed\CustomerExperienceManagement\Persistence\Map\SpyCustomerGroupToCompanyTableMap;
+use Orm\Zed\CustomerExperienceManagement\Persistence\Map\SpyCustomerGroupToProductListTableMap;
+use Orm\Zed\ProductList\Persistence\Map\SpyProductListTableMap;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\ActiveQuery\ModelCriteria;
 use Spryker\Zed\Kernel\Persistence\AbstractRepository;
@@ -325,6 +328,110 @@ class CustomerExperienceManagementRepository extends AbstractRepository implemen
         return $this->getFactory()
             ->createCustomerGroupMapper()
             ->mapCustomerGroupToCompanyEntitiesToCustomerGroupTransfers($customerGroupToCompanyEntities);
+    }
+
+    /**
+     * @module ProductList
+     *
+     * @param list<int> $customerGroupIds
+     *
+     * @return list<\Generated\Shared\Transfer\ProductListTransfer>
+     */
+    public function getProductListTransfersByCustomerGroupIds(array $customerGroupIds): array
+    {
+        if ($customerGroupIds === []) {
+            return [];
+        }
+
+        $productListRows = $this->getFactory()
+            ->getProductListPropelQuery()
+            ->useSpyCustomerGroupToProductListQuery()
+                ->filterByFkCustomerGroup_In($customerGroupIds)
+            ->endUse()
+            ->select([SpyProductListTableMap::COL_ID_PRODUCT_LIST, SpyProductListTableMap::COL_TYPE])
+            ->distinct()
+            ->find()
+            ->getData();
+
+        $productListTypes = SpyProductListTableMap::getValueSet(SpyProductListTableMap::COL_TYPE);
+        $productListTransfers = [];
+
+        foreach ($productListRows as $productListRow) {
+            $productListTransfers[] = (new ProductListTransfer())
+                ->setIdProductList((int)$productListRow[SpyProductListTableMap::COL_ID_PRODUCT_LIST])
+                ->setType($productListTypes[(int)$productListRow[SpyProductListTableMap::COL_TYPE]]);
+        }
+
+        return $productListTransfers;
+    }
+
+    /**
+     * @module ProductList
+     *
+     * @param list<int> $productListIds
+     *
+     * @return list<int>
+     */
+    public function getExistingProductListIds(array $productListIds): array
+    {
+        if ($productListIds === []) {
+            return [];
+        }
+
+        $existingProductListIds = $this->getFactory()
+            ->getProductListPropelQuery()
+            ->filterByIdProductList_In($productListIds)
+            ->select([SpyProductListTableMap::COL_ID_PRODUCT_LIST])
+            ->find()
+            ->getData();
+
+        return array_values(array_map('intval', $existingProductListIds));
+    }
+
+    /**
+     * @param list<int> $productListIds
+     *
+     * @return list<int>
+     */
+    public function getAssignedProductListIds(int $idCustomerGroup, array $productListIds): array
+    {
+        if ($productListIds === []) {
+            return [];
+        }
+
+        $assignedProductListIds = $this->getFactory()
+            ->createCustomerGroupToProductListQuery()
+            ->filterByFkCustomerGroup($idCustomerGroup)
+            ->filterByFkProductList_In($productListIds)
+            ->select([SpyCustomerGroupToProductListTableMap::COL_FK_PRODUCT_LIST])
+            ->find()
+            ->getData();
+
+        return array_values(array_map('intval', $assignedProductListIds));
+    }
+
+    /**
+     * @module CustomerGroup
+     *
+     * @return list<\Generated\Shared\Transfer\CustomerGroupTransfer>
+     */
+    public function getCustomerGroupTransfersByIdProductList(int $idProductList, ?int $limit = null): array
+    {
+        $customerGroupToProductListQuery = $this->getFactory()
+            ->createCustomerGroupToProductListQuery()
+            ->filterByFkProductList($idProductList)
+            ->joinWithCustomerGroup()
+            ->orderByFkCustomerGroup();
+
+        if ($limit !== null) {
+            $customerGroupToProductListQuery->limit($limit);
+        }
+
+        $customerGroupToProductListEntities = $customerGroupToProductListQuery->find();
+
+        return $this->getFactory()
+            ->createCustomerGroupMapper()
+            ->mapCustomerGroupToProductListEntitiesToCustomerGroupTransfers($customerGroupToProductListEntities);
     }
 
     protected function applyCustomerGroupCompanyConditions(

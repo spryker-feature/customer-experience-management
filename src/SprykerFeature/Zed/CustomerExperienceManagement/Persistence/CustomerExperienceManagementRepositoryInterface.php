@@ -71,4 +71,30 @@ interface CustomerExperienceManagementRepositoryInterface
      * @return list<\Generated\Shared\Transfer\CustomerGroupTransfer>
      */
     public function getCustomerGroupTransfersByIdCompany(int $idCompany): array;
+
+    /**
+     * @param list<int> $customerGroupIds
+     *
+     * @return list<\Generated\Shared\Transfer\ProductListTransfer>
+     */
+    public function getProductListTransfersByCustomerGroupIds(array $customerGroupIds): array;
+
+    /**
+     * @param list<int> $productListIds
+     *
+     * @return list<int>
+     */
+    public function getExistingProductListIds(array $productListIds): array;
+
+    /**
+     * @param list<int> $productListIds
+     *
+     * @return list<int>
+     */
+    public function getAssignedProductListIds(int $idCustomerGroup, array $productListIds): array;
+
+    /**
+     * @return list<\Generated\Shared\Transfer\CustomerGroupTransfer>
+     */
+    public function getCustomerGroupTransfersByIdProductList(int $idProductList, ?int $limit = null): array;
 }

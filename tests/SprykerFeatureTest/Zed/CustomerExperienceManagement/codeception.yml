@@ -67,3 +67,4 @@ suites:
                 - \SprykerTest\Zed\Application\Helper\ApplicationHelper
                 - \SprykerFeatureTest\Zed\CustomerExperienceManagement\Helper\CustomerGroupDataImportHelper
                 - \SprykerFeatureTest\Zed\CustomerExperienceManagement\Helper\CustomerGroupMembershipHelper
+                - \SprykerTest\Zed\ProductList\Helper\ProductListHelper

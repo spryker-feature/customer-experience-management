@@ -1,5 +1,4 @@
-{% embed '@Gui/Partials/widget.twig' with { widget_title: 'Business Units' } %}
-    {% block widget_content %}
-        {{ companyBusinessUnitTable | raw }}
-    {% endblock %}
-{% endembed %}
+{% include '@CustomerExperienceManagement/_partials/customer-group/collapsible-view-block.twig' with {
+    title: 'Business Units',
+    table: companyBusinessUnitTable,
+} only %}

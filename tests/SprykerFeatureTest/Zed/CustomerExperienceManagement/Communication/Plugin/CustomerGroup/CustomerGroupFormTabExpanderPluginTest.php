@@ -15,6 +15,7 @@ use Generated\Shared\Transfer\TabsViewTransfer;
 use Spryker\Zed\CustomerGroupExtension\Dependency\Plugin\CustomerGroupFormTabExpanderPluginInterface;
 use SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\CustomerGroup\CompanyBusinessUnitCustomerGroupFormTabExpanderPlugin;
 use SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\CustomerGroup\CompanyCustomerGroupFormTabExpanderPlugin;
+use SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\CustomerGroup\ManageRelationsCustomerGroupFormTabExpanderPlugin;
 
 /**
  * Auto-generated group annotations
@@ -74,6 +75,12 @@ class CustomerGroupFormTabExpanderPluginTest extends Unit
                 'company-business-unit-assignment',
                 'Business Units',
                 '@CustomerExperienceManagement/_partials/customer-group/company-business-unit-assignment-tab.twig',
+            ],
+            'manage relations' => [
+                new ManageRelationsCustomerGroupFormTabExpanderPlugin(),
+                'manage-relations',
+                'Manage Relations',
+                '@CustomerExperienceManagement/_partials/customer-group/manage-relations-tab.twig',
             ],
         ];
     }

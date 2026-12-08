@@ -1,0 +1,15 @@
+{% embed '@Gui/Partials/ibox.twig' with { id: 'customer-group-product-lists' } %}
+    {% block title %}
+        {{ 'Product Lists' | trans }}
+    {% endblock %}
+
+    {% block content %}
+        <p class="text-muted">
+            {{ 'Changes reach logged-in buyers at their next login, company user switch or checkout. API access tokens keep the previous product lists until they are refreshed.' | trans }}
+        </p>
+
+        {% include '@CustomerExperienceManagement/_partials/customer-group/assignment-tab.twig' with {
+            assignmentForm: customerGroupForm.productListAssignment,
+        } only %}
+    {% endblock %}
+{% endembed %}

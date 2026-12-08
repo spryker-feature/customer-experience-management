@@ -45,4 +45,14 @@ interface CustomerExperienceManagementEntityManagerInterface
      * @param array<int, array<int>> $customerIdsByIdCustomerGroup
      */
     public function createCustomerGroupToCustomerRelations(array $customerIdsByIdCustomerGroup): void;
+
+    /**
+     * @param array<int, array<int>> $productListIdsByIdCustomerGroup
+     */
+    public function createCustomerGroupToProductListRelations(array $productListIdsByIdCustomerGroup): void;
+
+    /**
+     * @param array<int> $productListIds
+     */
+    public function deleteCustomerGroupToProductListRelations(int $idCustomerGroup, array $productListIds): void;
 }

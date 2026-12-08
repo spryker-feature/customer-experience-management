@@ -14,6 +14,7 @@ use Generated\Shared\Transfer\CompanyBusinessUnitTransfer;
 use Generated\Shared\Transfer\CompanyTransfer;
 use Generated\Shared\Transfer\CompanyUserTransfer;
 use Generated\Shared\Transfer\CustomerGroupTransfer;
+use Generated\Shared\Transfer\CustomerTransfer;
 use Generated\Shared\Transfer\DataImporterReportTransfer;
 use Orm\Zed\Company\Persistence\SpyCompany;
 use Orm\Zed\Company\Persistence\SpyCompanyQuery;
@@ -21,6 +22,7 @@ use Orm\Zed\CompanyBusinessUnit\Persistence\SpyCompanyBusinessUnitQuery;
 use Orm\Zed\Customer\Persistence\SpyCustomerQuery;
 use Orm\Zed\CustomerExperienceManagement\Persistence\SpyCustomerGroupToCompanyBusinessUnitQuery;
 use Orm\Zed\CustomerExperienceManagement\Persistence\SpyCustomerGroupToCompanyQuery;
+use Orm\Zed\CustomerExperienceManagement\Persistence\SpyCustomerGroupToProductListQuery;
 use Orm\Zed\CustomerGroup\Persistence\Map\SpyCustomerGroupTableMap;
 use Orm\Zed\CustomerGroup\Persistence\SpyCustomerGroup;
 use Orm\Zed\CustomerGroup\Persistence\SpyCustomerGroupQuery;
@@ -34,6 +36,8 @@ use SprykerFeature\Zed\CustomerExperienceManagement\Business\CustomerExperienceM
 use SprykerFeature\Zed\CustomerExperienceManagement\Communication\CustomerExperienceManagementCommunicationFactory;
 use SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\CustomerGroup\CompanyBusinessUnitCustomerGroupPostSavePlugin;
 use SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\CustomerGroup\CompanyCustomerGroupPostSavePlugin;
+use SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\CustomerGroup\CompanyUserCustomerGroupProviderPlugin;
+use SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\CustomerGroup\ProductListCustomerGroupPostSavePlugin;
 use Symfony\Component\HttpFoundation\Request;
 use Twig\Environment;
 use Twig\Loader\ChainLoader;
@@ -129,6 +133,54 @@ class CustomerExperienceManagementCommunicationTester extends Actor
             new CompanyCustomerGroupPostSavePlugin(),
             new CompanyBusinessUnitCustomerGroupPostSavePlugin(),
         ]);
+    }
+
+    public function setProductListCustomerGroupPostSavePlugin(): void
+    {
+        $this->setDependency(CustomerGroupDependencyProvider::PLUGINS_CUSTOMER_GROUP_POST_SAVE, [
+            new ProductListCustomerGroupPostSavePlugin(),
+        ]);
+    }
+
+    public function setProductListCustomerGroupPostSavePluginWithRelationChunkSize(int $customerGroupRelationChunkSize): void
+    {
+        $this->setDependency(CustomerGroupDependencyProvider::PLUGINS_CUSTOMER_GROUP_POST_SAVE, [
+            (new ProductListCustomerGroupPostSavePlugin())
+                ->setBusinessFactory($this->createBusinessFactoryWithRelationChunkSize($customerGroupRelationChunkSize)),
+        ]);
+    }
+
+    public function setCompanyUserCustomerGroupProviderPlugin(): void
+    {
+        $this->setDependency(CustomerGroupDependencyProvider::PLUGINS_CUSTOMER_GROUP_PROVIDER, [
+            new CompanyUserCustomerGroupProviderPlugin(),
+        ]);
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function getAssignedProductListIds(CustomerGroupTransfer $customerGroupTransfer): array
+    {
+        $productListIds = SpyCustomerGroupToProductListQuery::create()
+            ->filterByFkCustomerGroup($customerGroupTransfer->getIdCustomerGroupOrFail())
+            ->orderByFkProductList()
+            ->find()
+            ->getColumnValues('FkProductList');
+
+        return array_map('intval', $productListIds);
+    }
+
+    public function createCustomerShoppingAs(CompanyUserTransfer $companyUserTransfer): CustomerTransfer
+    {
+        return (new CustomerTransfer())
+            ->setIdCustomer($companyUserTransfer->getFkCustomerOrFail())
+            ->setCompanyUserTransfer(
+                (new CompanyUserTransfer())
+                    ->setIdCompanyUser($companyUserTransfer->getIdCompanyUserOrFail())
+                    ->setFkCompany($companyUserTransfer->getFkCompanyOrFail())
+                    ->setFkCompanyBusinessUnit($companyUserTransfer->getFkCompanyBusinessUnitOrFail()),
+            );
     }
 
     public function setCustomerGroupPostSavePluginsWithRelationChunkSize(int $customerGroupRelationChunkSize): void

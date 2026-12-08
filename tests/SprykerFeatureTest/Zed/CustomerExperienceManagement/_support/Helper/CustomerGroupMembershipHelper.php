@@ -13,8 +13,10 @@ use Codeception\Module;
 use Generated\Shared\Transfer\CompanyBusinessUnitTransfer;
 use Generated\Shared\Transfer\CompanyTransfer;
 use Generated\Shared\Transfer\CustomerGroupTransfer;
+use Generated\Shared\Transfer\ProductListTransfer;
 use Orm\Zed\CustomerExperienceManagement\Persistence\SpyCustomerGroupToCompany;
 use Orm\Zed\CustomerExperienceManagement\Persistence\SpyCustomerGroupToCompanyBusinessUnit;
+use Orm\Zed\CustomerExperienceManagement\Persistence\SpyCustomerGroupToProductList;
 
 class CustomerGroupMembershipHelper extends Module
 {
@@ -33,6 +35,14 @@ class CustomerGroupMembershipHelper extends Module
         (new SpyCustomerGroupToCompanyBusinessUnit())
             ->setFkCustomerGroup($customerGroupTransfer->getIdCustomerGroupOrFail())
             ->setFkCompanyBusinessUnit($companyBusinessUnitTransfer->getIdCompanyBusinessUnitOrFail())
+            ->save();
+    }
+
+    public function haveProductListRelation(CustomerGroupTransfer $customerGroupTransfer, ProductListTransfer $productListTransfer): void
+    {
+        (new SpyCustomerGroupToProductList())
+            ->setFkCustomerGroup($customerGroupTransfer->getIdCustomerGroupOrFail())
+            ->setFkProductList($productListTransfer->getIdProductListOrFail())
             ->save();
     }
 }

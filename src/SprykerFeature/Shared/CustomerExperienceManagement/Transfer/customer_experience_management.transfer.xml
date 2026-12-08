@@ -400,6 +400,7 @@
     <transfer name="CustomerGroup">
         <property name="companyAssignment" type="CustomerGroupToCompanyAssignment"/>
         <property name="companyBusinessUnitAssignment" type="CustomerGroupToCompanyBusinessUnitAssignment"/>
+        <property name="productListAssignment" type="CustomerGroupToProductListAssignment"/>
         <property name="uuid" type="string"/>
         <property name="name" type="string"/>
         <property name="description" type="string"/>
@@ -562,6 +563,55 @@
         <property name="value" type="string"/>
         <property name="comparison" type="string"/>
         <property name="values" type="array" singular="values"/>
+    </transfer>
+
+    <transfer name="CustomerGroupToProductListAssignment" strict="true">
+        <property name="idsProductListToAssign" type="int[]" singular="idProductListToAssign"/>
+        <property name="idsProductListToDeAssign" type="int[]" singular="idProductListToDeAssign"/>
+    </transfer>
+
+    <transfer name="CustomerProductListCollection">
+        <property name="blacklistIds" type="int[]" singular="blacklistId"/>
+        <property name="whitelistIds" type="int[]" singular="whitelistId"/>
+    </transfer>
+
+    <transfer name="ProductList">
+        <property name="idProductList" type="int"/>
+        <property name="type" type="string"/>
+        <property name="title" type="string"/>
+        <property name="key" type="string"/>
+    </transfer>
+
+    <transfer name="ProductListResponse">
+        <property name="productList" type="ProductList"/>
+        <property name="isSuccessful" type="bool"/>
+        <property name="messages" type="Message[]" singular="message"/>
+    </transfer>
+
+    <transfer name="Message">
+        <property name="value" type="string"/>
+        <property name="parameters" type="array" singular="parameters"/>
+    </transfer>
+
+    <transfer name="ProductListUsedByTable">
+        <property name="productList" type="ProductList"/>
+        <property name="rows" type="ProductListUsedByTableRow[]" singular="row"/>
+    </transfer>
+
+    <transfer name="ProductListUsedByTableRow">
+        <property name="title" type="string"/>
+        <property name="name" type="string"/>
+        <property name="actionButtons" type="ButtonCollection"/>
+    </transfer>
+
+    <transfer name="ButtonCollection">
+        <property name="buttons" type="Button[]" singular="button"/>
+    </transfer>
+
+    <transfer name="Button">
+        <property name="url" type="string"/>
+        <property name="title" type="string"/>
+        <property name="defaultOptions" type="array" singular="defaultOptions"/>
     </transfer>
 
 </transfers>

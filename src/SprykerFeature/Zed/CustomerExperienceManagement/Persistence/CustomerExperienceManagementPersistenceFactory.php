@@ -14,7 +14,9 @@ use Orm\Zed\CompanyBusinessUnit\Persistence\SpyCompanyBusinessUnitQuery;
 use Orm\Zed\CompanyUser\Persistence\SpyCompanyUserQuery;
 use Orm\Zed\CustomerExperienceManagement\Persistence\SpyCustomerGroupToCompanyBusinessUnitQuery;
 use Orm\Zed\CustomerExperienceManagement\Persistence\SpyCustomerGroupToCompanyQuery;
+use Orm\Zed\CustomerExperienceManagement\Persistence\SpyCustomerGroupToProductListQuery;
 use Orm\Zed\CustomerGroup\Persistence\SpyCustomerGroupToCustomerQuery;
+use Orm\Zed\ProductList\Persistence\SpyProductListQuery;
 use Spryker\Zed\Kernel\Persistence\AbstractPersistenceFactory;
 use SprykerFeature\Zed\CustomerExperienceManagement\CustomerExperienceManagementDependencyProvider;
 use SprykerFeature\Zed\CustomerExperienceManagement\Persistence\Propel\Mapper\CompanyUserMapper;
@@ -36,6 +38,16 @@ class CustomerExperienceManagementPersistenceFactory extends AbstractPersistence
     public function createCustomerGroupToCompanyBusinessUnitQuery(): SpyCustomerGroupToCompanyBusinessUnitQuery
     {
         return SpyCustomerGroupToCompanyBusinessUnitQuery::create();
+    }
+
+    public function createCustomerGroupToProductListQuery(): SpyCustomerGroupToProductListQuery
+    {
+        return SpyCustomerGroupToProductListQuery::create();
+    }
+
+    public function getProductListPropelQuery(): SpyProductListQuery
+    {
+        return $this->getProvidedDependency(CustomerExperienceManagementDependencyProvider::PROPEL_QUERY_PRODUCT_LIST);
     }
 
     public function createCustomerGroupMembershipMapper(): CustomerGroupMembershipMapper

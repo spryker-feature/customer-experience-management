@@ -14,6 +14,7 @@ use Generated\Shared\Transfer\DataImporterDataSourceConfigurationTransfer;
 use Spryker\Zed\Company\Business\CompanyFacadeInterface;
 use Spryker\Zed\CompanyBusinessUnit\Business\CompanyBusinessUnitFacadeInterface;
 use Spryker\Zed\Customer\Business\CustomerFacadeInterface;
+use Spryker\Zed\CustomerGroup\Business\CustomerGroupFacadeInterface;
 use Spryker\Zed\DataImport\Business\DataImportFactoryTrait;
 use Spryker\Zed\DataImport\Business\Model\DataImporterInterface;
 use Spryker\Zed\DataImport\Business\Model\DataImportStep\DataImportStepInterface;
@@ -21,16 +22,22 @@ use Spryker\Zed\DataImport\Business\Model\DataSet\DataSetStepBroker;
 use Spryker\Zed\DataImport\Business\Model\DataSet\DataSetStepBrokerInterface;
 use Spryker\Zed\DataImport\Business\Model\DataSet\DataSetWriterInterface;
 use Spryker\Zed\Kernel\Business\AbstractBusinessFactory;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\Checker\ProductListDeleteChecker;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\Checker\ProductListDeleteCheckerInterface;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Step\CompanyBusinessUnitKeyToIdCompanyBusinessUnitStep;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Step\CompanyKeyToIdCompanyStep;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Step\CustomerGroupNameToIdCustomerGroupStep;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Step\CustomerGroupWriterStep;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Step\CustomerReferenceToIdCustomerStep;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Step\ProductListKeyToIdProductListStep;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Writer\CustomerGroupCompanyBusinessUnitDataSetWriter;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Writer\CustomerGroupCompanyDataSetWriter;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Writer\CustomerGroupCustomerDataSetWriter;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Writer\CustomerGroupProductListDataSetWriter;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\Expander\CustomerGroupQueryJoinExpander;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\Expander\CustomerGroupQueryJoinExpanderInterface;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\Expander\CustomerProductListCollectionExpander;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\Expander\CustomerProductListCollectionExpanderInterface;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\Reader\AssignedEntityNameReader;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\Reader\AssignedEntityNameReaderInterface;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\Reader\CompanyUserCustomerGroupReader;
@@ -41,6 +48,8 @@ use SprykerFeature\Zed\CustomerExperienceManagement\Business\Writer\CustomerGrou
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\Writer\CustomerGroupCompanyBusinessUnitRelationWriterInterface;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\Writer\CustomerGroupCompanyRelationWriter;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\Writer\CustomerGroupCompanyRelationWriterInterface;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\Writer\CustomerGroupProductListRelationWriter;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\Writer\CustomerGroupProductListRelationWriterInterface;
 use SprykerFeature\Zed\CustomerExperienceManagement\CustomerExperienceManagementDependencyProvider;
 
 /**
@@ -66,6 +75,27 @@ class CustomerExperienceManagementBusinessFactory extends AbstractBusinessFactor
             $this->getEntityManager(),
             $this->getConfig(),
         );
+    }
+
+    public function createCustomerGroupProductListRelationWriter(): CustomerGroupProductListRelationWriterInterface
+    {
+        return new CustomerGroupProductListRelationWriter(
+            $this->getEntityManager(),
+            $this->getConfig(),
+        );
+    }
+
+    public function createCustomerProductListCollectionExpander(): CustomerProductListCollectionExpanderInterface
+    {
+        return new CustomerProductListCollectionExpander(
+            $this->getCustomerGroupFacade(),
+            $this->getRepository(),
+        );
+    }
+
+    public function createProductListDeleteChecker(): ProductListDeleteCheckerInterface
+    {
+        return new ProductListDeleteChecker($this->getRepository());
     }
 
     public function createCompanyUserCustomerGroupReader(): CompanyUserCustomerGroupReaderInterface
@@ -141,6 +171,27 @@ class CustomerExperienceManagementBusinessFactory extends AbstractBusinessFactor
         return $dataImporter;
     }
 
+    public function getCustomerGroupProductListDataImporter(
+        ?DataImporterConfigurationTransfer $dataImporterConfigurationTransfer = null
+    ): DataImporterInterface {
+        /** @var \Spryker\Zed\DataImport\Business\Model\DataImporterInterface&\Spryker\Zed\DataImport\Business\Model\DataSet\DataSetStepBrokerAwareInterface&\Spryker\Zed\DataImport\Business\Model\DataImporterDataSetWriterAwareInterface $dataImporter */
+        $dataImporter = $this->getCsvDataImporterWriterAware(
+            $this->getConfig()->getCustomerGroupProductListDataImporterConfiguration(),
+            $dataImporterConfigurationTransfer,
+        );
+
+        /** @var \Spryker\Zed\DataImport\Business\Model\DataSet\DataSetStepBrokerInterface&\Spryker\Zed\DataImport\Business\Model\DataImportStep\DataImportStepAwareInterface $dataSetStepBroker */
+        $dataSetStepBroker = $this->createDataSetStepBroker();
+        $dataSetStepBroker
+            ->addStep($this->createCustomerGroupNameToIdCustomerGroupStep())
+            ->addStep($this->createProductListKeyToIdProductListStep());
+
+        $dataImporter->addDataSetStepBroker($dataSetStepBroker);
+        $dataImporter->setDataSetWriter($this->createCustomerGroupProductListDataSetWriter());
+
+        return $dataImporter;
+    }
+
     public function getCustomerGroupCustomerDataImporter(
         ?DataImporterConfigurationTransfer $dataImporterConfigurationTransfer = null
     ): DataImporterInterface {
@@ -205,6 +256,11 @@ class CustomerExperienceManagementBusinessFactory extends AbstractBusinessFactor
         return new CompanyKeyToIdCompanyStep();
     }
 
+    public function createProductListKeyToIdProductListStep(): DataImportStepInterface
+    {
+        return new ProductListKeyToIdProductListStep();
+    }
+
     public function createCompanyBusinessUnitKeyToIdCompanyBusinessUnitStep(): DataImportStepInterface
     {
         return new CompanyBusinessUnitKeyToIdCompanyBusinessUnitStep();
@@ -218,6 +274,14 @@ class CustomerExperienceManagementBusinessFactory extends AbstractBusinessFactor
     public function createCustomerGroupCompanyDataSetWriter(): DataSetWriterInterface
     {
         return new CustomerGroupCompanyDataSetWriter(
+            $this->getEntityManager(),
+            $this->getConfig(),
+        );
+    }
+
+    public function createCustomerGroupProductListDataSetWriter(): DataSetWriterInterface
+    {
+        return new CustomerGroupProductListDataSetWriter(
             $this->getEntityManager(),
             $this->getConfig(),
         );
@@ -251,6 +315,11 @@ class CustomerExperienceManagementBusinessFactory extends AbstractBusinessFactor
             $this->getCompanyFacade(),
             $this->getCompanyBusinessUnitFacade(),
         );
+    }
+
+    public function getCustomerGroupFacade(): CustomerGroupFacadeInterface
+    {
+        return $this->getProvidedDependency(CustomerExperienceManagementDependencyProvider::FACADE_CUSTOMER_GROUP);
     }
 
     public function getCustomerFacade(): CustomerFacadeInterface

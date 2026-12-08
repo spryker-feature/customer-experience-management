@@ -13,6 +13,7 @@ use Generated\Shared\Transfer\CustomerGroupTransfer;
 use SprykerFeature\Zed\CustomerExperienceManagement\Communication\Form\AbstractCustomerGroupAssignmentForm;
 use SprykerFeature\Zed\CustomerExperienceManagement\Communication\Form\CustomerGroupCompanyAssignmentForm;
 use SprykerFeature\Zed\CustomerExperienceManagement\Communication\Form\CustomerGroupCompanyBusinessUnitAssignmentForm;
+use SprykerFeature\Zed\CustomerExperienceManagement\Communication\Form\CustomerGroupProductListAssignmentForm;
 use Symfony\Component\Form\FormBuilderInterface;
 
 class CustomerGroupFormExpander implements CustomerGroupFormExpanderInterface
@@ -41,6 +42,20 @@ class CustomerGroupFormExpander implements CustomerGroupFormExpanderInterface
         return $builder->add(
             CustomerGroupTransfer::COMPANY_BUSINESS_UNIT_ASSIGNMENT,
             CustomerGroupCompanyBusinessUnitAssignmentForm::class,
+            $this->getAssignmentFormOptions($customerGroupTransfer),
+        );
+    }
+
+    /**
+     * @param \Symfony\Component\Form\FormBuilderInterface<string, \Symfony\Component\Form\FormBuilderInterface> $builder
+     *
+     * @return \Symfony\Component\Form\FormBuilderInterface<string, \Symfony\Component\Form\FormBuilderInterface>
+     */
+    public function expandWithProductListAssignment(FormBuilderInterface $builder, CustomerGroupTransfer $customerGroupTransfer): FormBuilderInterface
+    {
+        return $builder->add(
+            CustomerGroupTransfer::PRODUCT_LIST_ASSIGNMENT,
+            CustomerGroupProductListAssignmentForm::class,
             $this->getAssignmentFormOptions($customerGroupTransfer),
         );
     }

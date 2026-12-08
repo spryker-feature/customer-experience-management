@@ -11,8 +11,10 @@ namespace SprykerFeature\Zed\CustomerExperienceManagement\Persistence;
 
 use Orm\Zed\CustomerExperienceManagement\Persistence\Map\SpyCustomerGroupToCompanyBusinessUnitTableMap;
 use Orm\Zed\CustomerExperienceManagement\Persistence\Map\SpyCustomerGroupToCompanyTableMap;
+use Orm\Zed\CustomerExperienceManagement\Persistence\Map\SpyCustomerGroupToProductListTableMap;
 use Orm\Zed\CustomerExperienceManagement\Persistence\SpyCustomerGroupToCompany;
 use Orm\Zed\CustomerExperienceManagement\Persistence\SpyCustomerGroupToCompanyBusinessUnit;
+use Orm\Zed\CustomerExperienceManagement\Persistence\SpyCustomerGroupToProductList;
 use Orm\Zed\CustomerGroup\Persistence\Map\SpyCustomerGroupToCustomerTableMap;
 use Orm\Zed\CustomerGroup\Persistence\SpyCustomerGroupToCustomer;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -165,6 +167,43 @@ class CustomerExperienceManagementEntityManager extends AbstractEntityManager im
         } finally {
             $this->resetEntitiesForCommit();
         }
+    }
+
+    /**
+     * @param array<int, array<int>> $productListIdsByIdCustomerGroup
+     */
+    public function createCustomerGroupToProductListRelations(array $productListIdsByIdCustomerGroup): void
+    {
+        $productListIdsToAssignByIdCustomerGroup = $this->getMemberIdsToAssignIndexedByIdCustomerGroup(
+            $this->getFactory()->createCustomerGroupToProductListQuery(),
+            SpyCustomerGroupToProductListTableMap::COL_FK_CUSTOMER_GROUP,
+            SpyCustomerGroupToProductListTableMap::COL_FK_PRODUCT_LIST,
+            $productListIdsByIdCustomerGroup,
+        );
+
+        foreach ($productListIdsToAssignByIdCustomerGroup as $idCustomerGroup => $productListIds) {
+            foreach ($productListIds as $idProductList) {
+                $this->persist(
+                    (new SpyCustomerGroupToProductList())
+                        ->setFkCustomerGroup($idCustomerGroup)
+                        ->setFkProductList($idProductList),
+                );
+            }
+        }
+
+        $this->commitPersistedEntities();
+    }
+
+    /**
+     * @param array<int> $productListIds
+     */
+    public function deleteCustomerGroupToProductListRelations(int $idCustomerGroup, array $productListIds): void
+    {
+        $this->getFactory()
+            ->createCustomerGroupToProductListQuery()
+            ->filterByFkCustomerGroup($idCustomerGroup)
+            ->filterByFkProductList_In($productListIds)
+            ->delete();
     }
 
     /**

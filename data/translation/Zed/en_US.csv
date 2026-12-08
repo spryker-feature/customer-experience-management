@@ -28,3 +28,18 @@ Actions,Actions
 Edit,Edit
 "Business Unit","Business Unit"
 Customer,Customer
+"Manage Relations","Manage Relations"
+"Product Lists","Product Lists"
+"Changes reach logged-in buyers at their next login, company user switch or checkout. API access tokens keep the previous product lists until they are refreshed.","Changes reach logged-in buyers at their next login, company user switch or checkout. API access tokens keep the previous product lists until they are refreshed."
+"Available product lists","Available product lists"
+"Product lists to be assigned","Product lists to be assigned"
+"Assigned product lists","Assigned product lists"
+"Product lists to be de-assigned","Product lists to be de-assigned"
+Title,Title
+Type,Type
+"Unknown product list IDs: %ids%.","Unknown product list IDs: %ids%."
+"Product list IDs selected to be both assigned and de-assigned: %ids%.","Product list IDs selected to be both assigned and de-assigned: %ids%."
+"Product list IDs already assigned to the customer group: %ids%.","Product list IDs already assigned to the customer group: %ids%."
+"Product list IDs not assigned to the customer group: %ids%.","Product list IDs not assigned to the customer group: %ids%."
+"Unable to delete Product List since it's used by Customer Group ""%customer_group%"".","Unable to delete Product List since it's used by Customer Group ""%customer_group%""."
+"Customer Group","Customer Group"

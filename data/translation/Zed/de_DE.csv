@@ -28,3 +28,18 @@ Actions,Aktionen
 Edit,Bearbeiten
 "Business Unit",Geschäftseinheit
 Customer,Kunde
+"Manage Relations","Beziehungen verwalten"
+"Product Lists",Produktlisten
+"Changes reach logged-in buyers at their next login, company user switch or checkout. API access tokens keep the previous product lists until they are refreshed.","Änderungen erreichen angemeldete Käufer bei der nächsten Anmeldung, beim Wechsel des Firmenbenutzers oder beim Checkout. API-Zugriffstoken behalten die bisherigen Produktlisten, bis sie erneuert werden."
+"Available product lists","Verfügbare Produktlisten"
+"Product lists to be assigned","Zuzuweisende Produktlisten"
+"Assigned product lists","Zugewiesene Produktlisten"
+"Product lists to be de-assigned","Zu entfernende Produktlisten"
+Title,Titel
+Type,Typ
+"Unknown product list IDs: %ids%.","Unbekannte Produktlisten-IDs: %ids%."
+"Product list IDs selected to be both assigned and de-assigned: %ids%.","Produktlisten-IDs, die sowohl zum Zuweisen als auch zum Entfernen ausgewählt sind: %ids%."
+"Product list IDs already assigned to the customer group: %ids%.","Produktlisten-IDs, die der Kundengruppe bereits zugewiesen sind: %ids%."
+"Product list IDs not assigned to the customer group: %ids%.","Produktlisten-IDs, die der Kundengruppe nicht zugewiesen sind: %ids%."
+"Unable to delete Product List since it's used by Customer Group ""%customer_group%"".","Die Produktliste kann nicht gelöscht werden, da sie von der Kundengruppe ""%customer_group%"" verwendet wird."
+"Customer Group",Kundengruppe

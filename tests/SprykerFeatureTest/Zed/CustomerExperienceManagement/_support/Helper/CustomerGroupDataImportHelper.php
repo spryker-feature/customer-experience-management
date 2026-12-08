@@ -16,11 +16,15 @@ use Generated\Shared\Transfer\CompanyBusinessUnitTransfer;
 use Generated\Shared\Transfer\CompanyTransfer;
 use Generated\Shared\Transfer\DataImporterConfigurationTransfer;
 use Generated\Shared\Transfer\DataImporterReaderConfigurationTransfer;
+use Generated\Shared\Transfer\ProductListTransfer;
 use Orm\Zed\Company\Persistence\SpyCompany;
 use Orm\Zed\Company\Persistence\SpyCompanyQuery;
 use Orm\Zed\CompanyBusinessUnit\Persistence\SpyCompanyBusinessUnit;
 use Orm\Zed\CompanyBusinessUnit\Persistence\SpyCompanyBusinessUnitQuery;
 use Orm\Zed\CustomerGroup\Persistence\SpyCustomerGroupQuery;
+use Orm\Zed\ProductList\Persistence\Map\SpyProductListTableMap;
+use Orm\Zed\ProductList\Persistence\SpyProductList;
+use Orm\Zed\ProductList\Persistence\SpyProductListQuery;
 use SprykerTest\Shared\Testify\Helper\DataCleanupHelperTrait;
 
 class CustomerGroupDataImportHelper extends Module
@@ -28,6 +32,8 @@ class CustomerGroupDataImportHelper extends Module
     use DataCleanupHelperTrait;
 
     protected const string COMPANY_STATUS_APPROVED = 'approved';
+
+    protected const string PRODUCT_LIST_KEY_PREFIX = 'cg-import-product-list-';
 
     protected const string COMPANY_KEY_PREFIX = 'cg-import-company-';
 
@@ -67,6 +73,23 @@ class CustomerGroupDataImportHelper extends Module
         });
 
         return (new CompanyTransfer())->fromArray($companyEntity->toArray(), true);
+    }
+
+    public function haveProductListWithKey(): ProductListTransfer
+    {
+        $productListEntity = (new SpyProductList())
+            ->setTitle(uniqid(static::PRODUCT_LIST_KEY_PREFIX, true))
+            ->setKey(uniqid(static::PRODUCT_LIST_KEY_PREFIX, true))
+            ->setType(SpyProductListTableMap::COL_TYPE_WHITELIST);
+        $productListEntity->save();
+
+        $this->getDataCleanupHelper()->_addCleanup(function () use ($productListEntity): void {
+            SpyProductListQuery::create()->filterByIdProductList($productListEntity->getIdProductList())->delete();
+        });
+
+        return (new ProductListTransfer())
+            ->setIdProductList($productListEntity->getIdProductList())
+            ->setKey($productListEntity->getKey());
     }
 
     /**

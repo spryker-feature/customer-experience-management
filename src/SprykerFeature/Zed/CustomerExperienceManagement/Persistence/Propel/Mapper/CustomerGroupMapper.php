@@ -41,6 +41,25 @@ class CustomerGroupMapper
     }
 
     /**
+     * @param \Propel\Runtime\Collection\Collection<\Orm\Zed\CustomerExperienceManagement\Persistence\SpyCustomerGroupToProductList> $customerGroupToProductListEntities
+     *
+     * @return list<\Generated\Shared\Transfer\CustomerGroupTransfer>
+     */
+    public function mapCustomerGroupToProductListEntitiesToCustomerGroupTransfers(Collection $customerGroupToProductListEntities): array
+    {
+        $customerGroupTransfers = [];
+
+        foreach ($customerGroupToProductListEntities as $customerGroupToProductListEntity) {
+            $customerGroupTransfers[] = $this->mapCustomerGroupEntityToCustomerGroupTransfer(
+                $customerGroupToProductListEntity->getCustomerGroup(),
+                new CustomerGroupTransfer(),
+            );
+        }
+
+        return $customerGroupTransfers;
+    }
+
+    /**
      * @param \Propel\Runtime\Collection\Collection<\Orm\Zed\CustomerExperienceManagement\Persistence\SpyCustomerGroupToCompanyBusinessUnit> $customerGroupToCompanyBusinessUnitEntities
      * @param array<int, list<\Generated\Shared\Transfer\CustomerGroupTransfer>> $customerGroupTransfersByIdCompanyBusinessUnit
      *

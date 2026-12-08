@@ -1,0 +1,16 @@
+{% embed '@Gui/Partials/widget.twig' %}
+    {% block widget_title_wrapper %}
+        <div class="ibox-title">
+            <a class="collapse-link">
+                <h5>{{ title | trans }}</h5>
+                <div class="ibox-tools">
+                    <i class="fas fa-minus"></i>
+                </div>
+            </a>
+        </div>
+    {% endblock %}
+
+    {% block widget_content %}
+        {{ table | raw }}
+    {% endblock %}
+{% endembed %}
