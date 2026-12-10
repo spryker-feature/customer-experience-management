@@ -15,6 +15,10 @@ use Spryker\Zed\Company\Business\CompanyFacadeInterface;
 use Spryker\Zed\CompanyBusinessUnit\Business\CompanyBusinessUnitFacadeInterface;
 use Spryker\Zed\Customer\Business\CustomerFacadeInterface;
 use Spryker\Zed\CustomerGroup\Business\CustomerGroupFacadeInterface;
+use Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ColumnPlaceholderProviderInterface;
+use Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ExportDataProviderInterface;
+use Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ExportStepInterface;
+use Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ImportStepInterface;
 use Spryker\Zed\DataImport\Business\DataImportFactoryTrait;
 use Spryker\Zed\DataImport\Business\Model\DataImporterInterface;
 use Spryker\Zed\DataImport\Business\Model\DataImportStep\DataImportStepInterface;
@@ -24,12 +28,41 @@ use Spryker\Zed\DataImport\Business\Model\DataSet\DataSetWriterInterface;
 use Spryker\Zed\Kernel\Business\AbstractBusinessFactory;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\Checker\ProductListDeleteChecker;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\Checker\ProductListDeleteCheckerInterface;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataExport\DataProvider\CompanyBusinessUnit\CompanyBusinessUnitExportDataProvider;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataExport\ExportStep\CompanyBusinessUnit\CompanyBusinessUnitCoreExportStep;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataExport\ExportStep\CompanyBusinessUnit\CompanyUnitAddressExportStep;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataExport\PlaceholderProvider\CompanyBusinessUnit\CompanyBusinessUnitPlaceholderProvider;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\ImportStep\CompanyBusinessUnit\CompanyBusinessUnitValidationStep;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\ImportStep\CompanyBusinessUnit\CompanyBusinessUnitWriteStep;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\ImportStep\CompanyBusinessUnit\CompanyUnitAddressWriteStep;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Reader\CompanyBusinessUnit\CompanyBusinessUnitReader;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Reader\CompanyBusinessUnit\CompanyBusinessUnitReaderInterface;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Reader\CompanyBusinessUnit\CompanyBusinessUnitRowReader;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Reader\CompanyBusinessUnit\CompanyBusinessUnitRowReaderInterface;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Step\CompanyBusinessUnitKeyToIdCompanyBusinessUnitStep;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Step\CompanyKeyToIdCompanyStep;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Step\CustomerGroupNameToIdCustomerGroupStep;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Step\CustomerGroupWriterStep;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Step\CustomerReferenceToIdCustomerStep;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Step\ProductListKeyToIdProductListStep;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Validator\CompanyBusinessUnit\CompanyBusinessUnitCodeSpellingValidator;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Validator\CompanyBusinessUnit\CompanyBusinessUnitCodeSpellingValidatorInterface;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Validator\CompanyBusinessUnit\CompanyBusinessUnitParentValidator;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Validator\CompanyBusinessUnit\CompanyBusinessUnitParentValidatorInterface;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Validator\CompanyBusinessUnit\CompanyBusinessUnitValidator;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Validator\CompanyBusinessUnit\CompanyBusinessUnitValidatorInterface;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Validator\CompanyBusinessUnit\CompanyBusinessUnitValueFormatValidator;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Validator\CompanyBusinessUnit\CompanyBusinessUnitValueFormatValidatorInterface;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Validator\CompanyBusinessUnit\CompanyUnitAddressValidator;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Validator\CompanyBusinessUnit\CompanyUnitAddressValidatorInterface;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Validator\CompanyBusinessUnit\CompanyValidator;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Validator\CompanyBusinessUnit\CompanyValidatorInterface;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Writer\CompanyBusinessUnit\CompanyBusinessUnitWriter;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Writer\CompanyBusinessUnit\CompanyBusinessUnitWriterInterface;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Writer\CompanyBusinessUnit\CompanyUnitAddressWriter;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Writer\CompanyBusinessUnit\CompanyUnitAddressWriterInterface;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Writer\CompanyBusinessUnit\CompanyWriter;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Writer\CompanyBusinessUnit\CompanyWriterInterface;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Writer\CustomerGroupCompanyBusinessUnitDataSetWriter;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Writer\CustomerGroupCompanyDataSetWriter;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Writer\CustomerGroupCustomerDataSetWriter;
@@ -315,6 +348,139 @@ class CustomerExperienceManagementBusinessFactory extends AbstractBusinessFactor
             $this->getCompanyFacade(),
             $this->getCompanyBusinessUnitFacade(),
         );
+    }
+
+    /**
+     * @return array<\Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ImportStepInterface>
+     */
+    public function createCompanyBusinessUnitImportSteps(): array
+    {
+        return [
+            $this->createCompanyBusinessUnitValidationStep(),
+            $this->createCompanyBusinessUnitWriteStep(),
+            $this->createCompanyUnitAddressWriteStep(),
+        ];
+    }
+
+    public function createCompanyBusinessUnitValidationStep(): ImportStepInterface
+    {
+        return new CompanyBusinessUnitValidationStep(
+            $this->createCompanyBusinessUnitReader(),
+            $this->createCompanyBusinessUnitRowReader(),
+            $this->createCompanyValidator(),
+            $this->createCompanyBusinessUnitValidator(),
+            $this->createCompanyBusinessUnitParentValidator(),
+            $this->createCompanyUnitAddressValidator(),
+            $this->createCompanyBusinessUnitCodeSpellingValidator(),
+        );
+    }
+
+    public function createCompanyBusinessUnitWriteStep(): ImportStepInterface
+    {
+        return new CompanyBusinessUnitWriteStep(
+            $this->createCompanyBusinessUnitReader(),
+            $this->createCompanyBusinessUnitRowReader(),
+            $this->createCompanyWriter(),
+            $this->createCompanyBusinessUnitWriter(),
+        );
+    }
+
+    public function createCompanyUnitAddressWriteStep(): ImportStepInterface
+    {
+        return new CompanyUnitAddressWriteStep(
+            $this->createCompanyBusinessUnitReader(),
+            $this->createCompanyBusinessUnitRowReader(),
+            $this->createCompanyUnitAddressWriter(),
+        );
+    }
+
+    public function createCompanyBusinessUnitReader(): CompanyBusinessUnitReaderInterface
+    {
+        return new CompanyBusinessUnitReader();
+    }
+
+    public function createCompanyBusinessUnitRowReader(): CompanyBusinessUnitRowReaderInterface
+    {
+        return new CompanyBusinessUnitRowReader();
+    }
+
+    public function createCompanyValidator(): CompanyValidatorInterface
+    {
+        return new CompanyValidator($this->createCompanyBusinessUnitRowReader(), $this->createCompanyBusinessUnitValueFormatValidator());
+    }
+
+    public function createCompanyBusinessUnitValidator(): CompanyBusinessUnitValidatorInterface
+    {
+        return new CompanyBusinessUnitValidator($this->createCompanyBusinessUnitRowReader(), $this->createCompanyBusinessUnitValueFormatValidator());
+    }
+
+    public function createCompanyBusinessUnitParentValidator(): CompanyBusinessUnitParentValidatorInterface
+    {
+        return new CompanyBusinessUnitParentValidator($this->createCompanyBusinessUnitRowReader(), $this->createCompanyBusinessUnitValueFormatValidator());
+    }
+
+    public function createCompanyUnitAddressValidator(): CompanyUnitAddressValidatorInterface
+    {
+        return new CompanyUnitAddressValidator($this->createCompanyBusinessUnitRowReader(), $this->createCompanyBusinessUnitValueFormatValidator());
+    }
+
+    public function createCompanyBusinessUnitValueFormatValidator(): CompanyBusinessUnitValueFormatValidatorInterface
+    {
+        return new CompanyBusinessUnitValueFormatValidator($this->createCompanyBusinessUnitRowReader());
+    }
+
+    public function createCompanyBusinessUnitCodeSpellingValidator(): CompanyBusinessUnitCodeSpellingValidatorInterface
+    {
+        return new CompanyBusinessUnitCodeSpellingValidator($this->createCompanyBusinessUnitRowReader(), $this->createCompanyBusinessUnitValueFormatValidator());
+    }
+
+    public function createCompanyWriter(): CompanyWriterInterface
+    {
+        return new CompanyWriter(
+            $this->createCompanyBusinessUnitRowReader(),
+            $this->getConfig(),
+        );
+    }
+
+    public function createCompanyBusinessUnitWriter(): CompanyBusinessUnitWriterInterface
+    {
+        return new CompanyBusinessUnitWriter($this->createCompanyBusinessUnitRowReader());
+    }
+
+    public function createCompanyUnitAddressWriter(): CompanyUnitAddressWriterInterface
+    {
+        return new CompanyUnitAddressWriter($this->createCompanyBusinessUnitRowReader());
+    }
+
+    /**
+     * @return array<\Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ExportStepInterface>
+     */
+    public function createCompanyBusinessUnitExportSteps(): array
+    {
+        return [
+            $this->createCompanyBusinessUnitCoreExportStep(),
+            $this->createCompanyUnitAddressExportStep(),
+        ];
+    }
+
+    public function createCompanyBusinessUnitCoreExportStep(): ExportStepInterface
+    {
+        return new CompanyBusinessUnitCoreExportStep($this->createCompanyBusinessUnitReader());
+    }
+
+    public function createCompanyUnitAddressExportStep(): ExportStepInterface
+    {
+        return new CompanyUnitAddressExportStep($this->createCompanyBusinessUnitReader());
+    }
+
+    public function createCompanyBusinessUnitExportDataProvider(): ExportDataProviderInterface
+    {
+        return new CompanyBusinessUnitExportDataProvider($this->createCompanyBusinessUnitReader());
+    }
+
+    public function createCompanyBusinessUnitPlaceholderProvider(): ColumnPlaceholderProviderInterface
+    {
+        return new CompanyBusinessUnitPlaceholderProvider($this->createCompanyBusinessUnitReader());
     }
 
     public function getCustomerGroupFacade(): CustomerGroupFacadeInterface

@@ -1,0 +1,13 @@
+Company Code,Company Name,Company Status,Active,Business Unit Code,Business Unit Name,Parent Business Unit Code,Email,Phone,External URL,IBAN,BIC,Address Code (1),Address Country (1),Address Street (1),Address Number (1),Address Addition (1),Address Zip Code (1),Address City (1),Address Comment (1),Address Labels (1),Address Code (2),Address Country (2),Address Street (2),Address Number (2),Address Addition (2),Address Zip Code (2),Address City (2),Address Comment (2),Address Labels (2)
+,Empty Code Inc,approved,yes,csv-test-negative-bu-1,Business Unit 1,,,,,,,,,,,,,,,,,,,,,,,,
+csv-test-negative-new,,approved,yes,csv-test-negative-bu-2,Business Unit 2,,,,,,,csv-test-negative-address-3,DE,Street,1,,12345,City,,csv-test-contact person,,,,,,,,,
+csv-test-negative,Negative Company,unknown,,csv-test-negative-bu-3,Business Unit 3,,,,,,,csv-test-negative-address-4,DE,Street,1,,12345,City,,csv-test-contact person,,,,,,,,,
+csv-test-negative,Negative Company,approved,yes,csv-test-negative-bu-4,Business Unit 4,csv-test-negative-missing,,,,,,csv-test-negative-address-5,DE,Street,1,,12345,City,,csv-test-contact person,,,,,,,,,
+csv-test-negative,Negative Company,approved,yes,csv-test-negative-bu-5,Business Unit 5,,not-an-email,+49 30 111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111,not a url,,,csv-test-negative-address-6,DE,Street,1,,12345,City,,csv-test-contact person,,,,,,,,,
+csv-test-negative,Negative Company,approved,yes,csv-test-negative-bu-6,Business Unit 6,,,,,,,csv-test-negative-unknown-address,,,,,,,,csv-test-contact person,,,,,,,,,
+csv-test-negative,Negative Company,approved,yes,csv-test-negative-bu-7,Business Unit 7,,,,,,,csv-test-negative-address,XX,Street,1,,12345678901,City,,csv-test-unknown label,,,,,,,,,
+csv-test-negative,Negative Company,approved,yes,,Business Unit 8,,,,,,,,,,,,,,,,,,,,,,,,
+csv-test-negative,Negative Company,approved,yes,csv-test-negative-bu-9,Business Unit 9,,,,,,,,DE,Street,1,,12345,City,,,,,,,,,,,
+csv-test-negative,Negative Company,approved,yes,csv-test-negative-bu-10,Business Unit 10,,,,,,,,,,,,,,,,,,,,,,,,
+csv-test-negative,Negative Company,approved,yes,csv-test-negative-bu-11,Business Unit 11,,,,,,,csv-test-negative-address-12,DE,Street,1,,12345,City,,,,,,,,,,,
+csv-test-negative,Negative Company,,maybe,csv-test-negative-bu-12,Business Unit 12,,,,,,,csv-test-negative-address-12,,,,,,,,,,,,,,,,,

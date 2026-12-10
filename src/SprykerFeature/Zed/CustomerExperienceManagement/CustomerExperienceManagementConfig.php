@@ -9,7 +9,10 @@ declare(strict_types=1);
 
 namespace SprykerFeature\Zed\CustomerExperienceManagement;
 
+use Generated\Shared\Transfer\CompanyRoleTransfer;
 use Generated\Shared\Transfer\DataImporterDataSourceConfigurationTransfer;
+use Generated\Shared\Transfer\PermissionCollectionTransfer;
+use Generated\Shared\Transfer\PermissionTransfer;
 use Orm\Zed\Company\Persistence\Map\SpyCompanyTableMap;
 use Orm\Zed\CompanyBusinessUnit\Persistence\Map\SpyCompanyBusinessUnitTableMap;
 use Spryker\Zed\Kernel\AbstractBundleConfig;
@@ -54,6 +57,11 @@ class CustomerExperienceManagementConfig extends AbstractBundleConfig
     protected const string IMPORT_FILE_NAME_CUSTOMER_GROUP_PRODUCT_LIST = 'customer_group_to_product_list.csv';
 
     protected const string SORT_FIELD_NAME = 'name';
+
+    /**
+     * @uses \Spryker\Zed\CompanyRole\CompanyRoleConfig::DEFAULT_ADMIN_ROLE_NAME
+     */
+    protected const string DEFAULT_ADMIN_ROLE_NAME = 'Administrator';
 
     /**
      * Specification:
@@ -210,5 +218,58 @@ class CustomerExperienceManagementConfig extends AbstractBundleConfig
             ->setImportType(static::IMPORT_TYPE_CUSTOMER_GROUP_CUSTOMER)
             ->setFileName(static::IMPORT_FILE_NAME_CUSTOMER_GROUP_CUSTOMER)
             ->setModuleName(static::MODULE_NAME);
+    }
+
+    /**
+     * Specification:
+     * - Returns the company roles the company business unit CSV import creates for every new company.
+     * - Each role carries its name, whether it is the default role, and the keys of its permissions.
+     * - A permission key that is not registered in the shop is skipped.
+     * - Mirrors `\Spryker\Zed\CompanyRole\CompanyRoleConfig::getPredefinedCompanyRoles()`.
+     *
+     * @api
+     *
+     * @return array<\Generated\Shared\Transfer\CompanyRoleTransfer>
+     */
+    public function getPredefinedCompanyRoles(): array
+    {
+        return [
+            $this->getAdminRole(),
+        ];
+    }
+
+    /**
+     * Specification:
+     * - Returns the permission keys of the administrator role the company business unit CSV import creates.
+     *
+     * @api
+     *
+     * @return array<string>
+     */
+    public function getAdminRolePermissionKeys(): array
+    {
+        return [];
+    }
+
+    protected function getAdminRole(): CompanyRoleTransfer
+    {
+        return (new CompanyRoleTransfer())
+            ->setName(static::DEFAULT_ADMIN_ROLE_NAME)
+            ->setIsDefault(true)
+            ->setPermissionCollection($this->createPermissionCollectionFromPermissionKeys($this->getAdminRolePermissionKeys()));
+    }
+
+    /**
+     * @param array<string> $permissionKeys
+     */
+    protected function createPermissionCollectionFromPermissionKeys(array $permissionKeys): PermissionCollectionTransfer
+    {
+        $permissionCollectionTransfer = new PermissionCollectionTransfer();
+
+        foreach ($permissionKeys as $permissionKey) {
+            $permissionCollectionTransfer->addPermission((new PermissionTransfer())->setKey($permissionKey));
+        }
+
+        return $permissionCollectionTransfer;
     }
 }

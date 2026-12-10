@@ -202,6 +202,8 @@
         <property name="fkParentCompanyBusinessUnit" type="int"/>
         <property name="company" type="Company"/>
         <property name="parentCompanyBusinessUnit" type="CompanyBusinessUnit"/>
+        <property name="email" type="string"/>
+        <property name="externalUrl" type="string"/>
     </transfer>
 
     <transfer name="CompanyRoleCollection">
@@ -299,6 +301,8 @@
     </transfer>
 
     <transfer name="CompanyUnitAddress">
+        <property name="idCompanyUnitAddress" type="int"/>
+        <property name="key" type="string"/>
         <property name="fkCompany" type="int"/>
         <property name="fkCountry" type="int"/>
         <property name="address1" type="string"/>
@@ -563,6 +567,39 @@
         <property name="value" type="string"/>
         <property name="comparison" type="string"/>
         <property name="values" type="array" singular="values"/>
+    </transfer>
+
+    <transfer name="ImportStepRequest" strict="true">
+        <property name="importType" type="string"/>
+        <property name="rows" type="array" singular="row"/>
+        <property name="propertyNamesInFile" type="array" singular="propertyNameInFile"/>
+    </transfer>
+
+    <transfer name="ImportStepResponse" strict="true">
+        <property name="isSuccessful" type="bool"/>
+        <property name="errors" type="ImportStepError[]" singular="error"/>
+        <property name="publishEvents" type="ImportPublishEvent[]" singular="publishEvent"/>
+    </transfer>
+
+    <transfer name="ImportStepError" strict="true">
+        <property name="csvRowNumber" type="int"/>
+        <property name="errorMessage" type="string"/>
+    </transfer>
+
+    <transfer name="ImportPublishEvent" strict="true">
+        <property name="eventName" type="string"/>
+        <property name="entityId" type="int"/>
+    </transfer>
+
+    <transfer name="ExportDataProviderRequest" strict="true">
+        <property name="columns" type="array" singular="column" description="Resolved column headers."/>
+        <property name="limit" type="int" description="Maximum number of rows of the batch."/>
+        <property name="cursor" type="int" description="Cursor value of the last row of the previous batch, 0 for the first batch."/>
+    </transfer>
+
+    <transfer name="ExportStepRequest" strict="true">
+        <property name="rows" type="array" singular="row" description="Flat list of export rows, column name to value."/>
+        <property name="columns" type="array" singular="column" description="Resolved column headers."/>
     </transfer>
 
     <transfer name="CustomerGroupToProductListAssignment" strict="true">
