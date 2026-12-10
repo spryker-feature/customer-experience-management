@@ -89,6 +89,8 @@ use SprykerFeature\Zed\CustomerExperienceManagement\CustomerExperienceManagement
  * @method \SprykerFeature\Zed\CustomerExperienceManagement\Persistence\CustomerExperienceManagementEntityManagerInterface getEntityManager()
  * @method \SprykerFeature\Zed\CustomerExperienceManagement\Persistence\CustomerExperienceManagementRepositoryInterface getRepository()
  * @method \SprykerFeature\Zed\CustomerExperienceManagement\CustomerExperienceManagementConfig getConfig()
+ *
+ * @SuppressWarnings("PHPMD.ExcessiveClassComplexity")
  */
 class CustomerExperienceManagementBusinessFactory extends AbstractBusinessFactory
 {
