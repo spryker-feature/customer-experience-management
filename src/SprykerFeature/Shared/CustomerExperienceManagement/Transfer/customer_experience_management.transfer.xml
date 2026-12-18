@@ -573,6 +573,29 @@
         <property name="importType" type="string"/>
         <property name="rows" type="array" singular="row"/>
         <property name="propertyNamesInFile" type="array" singular="propertyNameInFile"/>
+        <property name="importJobConfiguration" type="array" associative="true" singular="importJobConfigurationValue"/>
+    </transfer>
+
+    <transfer name="DataExchangeStepConfigurationCollection" strict="true">
+        <property name="stepKey" type="string"/>
+        <property name="stepName" type="string"/>
+        <property name="configurations" type="DataExchangeStepConfiguration[]" singular="configuration"/>
+    </transfer>
+
+    <transfer name="DataExchangeStepConfiguration" strict="true">
+        <property name="configurationKey" type="string"/>
+        <property name="configurationName" type="string"/>
+        <property name="configurationDescription" type="string"/>
+        <property name="configurationType" type="string"/>
+        <property name="isConfigurationRequired" type="bool"/>
+        <property name="configurationOptions" type="DataExchangeStepConfigurationOption[]" singular="configurationOption"/>
+        <property name="defaultConfigurationValues" type="string[]" singular="defaultConfigurationValue"/>
+    </transfer>
+
+    <transfer name="DataExchangeStepConfigurationOption" strict="true">
+        <property name="value" type="string"/>
+        <property name="label" type="string"/>
+        <property name="isDisabled" type="bool"/>
     </transfer>
 
     <transfer name="ImportStepResponse" strict="true">

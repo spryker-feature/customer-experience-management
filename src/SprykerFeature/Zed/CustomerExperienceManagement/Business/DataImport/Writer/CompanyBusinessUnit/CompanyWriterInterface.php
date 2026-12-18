@@ -17,10 +17,12 @@ interface CompanyWriterInterface
     /**
      * @param array<string, string> $row
      * @param array<string, int> $permissionIdsIndexedByKey
+     * @param array<\Generated\Shared\Transfer\CompanyRoleTransfer> $companyRoleTransfers
      */
     public function saveCompany(
         array $row,
         array $permissionIdsIndexedByKey,
+        array $companyRoleTransfers,
         ImportStepResponseTransfer $importStepResponseTransfer,
         ?CompanyTransfer $companyTransfer
     ): CompanyTransfer;

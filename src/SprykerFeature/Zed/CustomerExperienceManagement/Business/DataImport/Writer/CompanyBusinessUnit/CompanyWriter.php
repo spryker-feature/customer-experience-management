@@ -20,7 +20,6 @@ use Spryker\Zed\Company\Dependency\CompanyEvents;
 use Spryker\Zed\Kernel\Persistence\EntityManager\TransactionTrait;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\DataSet\CompanyBusinessUnit\CompanyBusinessUnitDataSetInterface;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Reader\CompanyBusinessUnit\CompanyBusinessUnitRowReaderInterface;
-use SprykerFeature\Zed\CustomerExperienceManagement\CustomerExperienceManagementConfig;
 
 class CompanyWriter implements CompanyWriterInterface
 {
@@ -30,10 +29,8 @@ class CompanyWriter implements CompanyWriterInterface
 
     protected const string PERMISSION_CONFIGURATION_DEFAULT = '[]';
 
-    public function __construct(
-        protected CompanyBusinessUnitRowReaderInterface $companyBusinessUnitRowReader,
-        protected CustomerExperienceManagementConfig $customerExperienceManagementConfig,
-    ) {
+    public function __construct(protected CompanyBusinessUnitRowReaderInterface $companyBusinessUnitRowReader)
+    {
     }
 
     /**
@@ -41,25 +38,29 @@ class CompanyWriter implements CompanyWriterInterface
      *
      * @param array<string, string> $row
      * @param array<string, int> $permissionIdsIndexedByKey
+     * @param array<\Generated\Shared\Transfer\CompanyRoleTransfer> $companyRoleTransfers
      */
     public function saveCompany(
         array $row,
         array $permissionIdsIndexedByKey,
+        array $companyRoleTransfers,
         ImportStepResponseTransfer $importStepResponseTransfer,
         ?CompanyTransfer $companyTransfer
     ): CompanyTransfer {
         return $this->getTransactionHandler()->handleTransaction(
-            fn (): CompanyTransfer => $this->executeSaveCompanyTransaction($row, $permissionIdsIndexedByKey, $importStepResponseTransfer, $companyTransfer),
+            fn (): CompanyTransfer => $this->executeSaveCompanyTransaction($row, $permissionIdsIndexedByKey, $companyRoleTransfers, $importStepResponseTransfer, $companyTransfer),
         );
     }
 
     /**
      * @param array<string, string> $row
      * @param array<string, int> $permissionIdsIndexedByKey
+     * @param array<\Generated\Shared\Transfer\CompanyRoleTransfer> $companyRoleTransfers
      */
     protected function executeSaveCompanyTransaction(
         array $row,
         array $permissionIdsIndexedByKey,
+        array $companyRoleTransfers,
         ImportStepResponseTransfer $importStepResponseTransfer,
         ?CompanyTransfer $companyTransfer
     ): CompanyTransfer {
@@ -77,7 +78,7 @@ class CompanyWriter implements CompanyWriterInterface
         $companyEntity->save();
 
         if ($isNewCompany) {
-            $this->createPredefinedCompanyRoles($companyEntity->getIdCompany(), $permissionIdsIndexedByKey);
+            $this->createPredefinedCompanyRoles($companyEntity->getIdCompany(), $permissionIdsIndexedByKey, $companyRoleTransfers);
         }
 
         if ($isModified) {
@@ -116,10 +117,11 @@ class CompanyWriter implements CompanyWriterInterface
 
     /**
      * @param array<string, int> $permissionIdsIndexedByKey
+     * @param array<\Generated\Shared\Transfer\CompanyRoleTransfer> $companyRoleTransfers
      */
-    protected function createPredefinedCompanyRoles(int $idCompany, array $permissionIdsIndexedByKey): void
+    protected function createPredefinedCompanyRoles(int $idCompany, array $permissionIdsIndexedByKey, array $companyRoleTransfers): void
     {
-        foreach ($this->customerExperienceManagementConfig->getPredefinedCompanyRoles() as $companyRoleTransfer) {
+        foreach ($companyRoleTransfers as $companyRoleTransfer) {
             $companyRoleEntity = (new SpyCompanyRole())
                 ->setFkCompany($idCompany)
                 ->setName($companyRoleTransfer->getNameOrFail())

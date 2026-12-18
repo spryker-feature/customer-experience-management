@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace SprykerFeature\Zed\CustomerExperienceManagement;
 
-use Generated\Shared\Transfer\CompanyRoleTransfer;
 use Generated\Shared\Transfer\DataImporterDataSourceConfigurationTransfer;
 use Generated\Shared\Transfer\PermissionCollectionTransfer;
 use Generated\Shared\Transfer\PermissionTransfer;
@@ -57,11 +56,6 @@ class CustomerExperienceManagementConfig extends AbstractBundleConfig
     protected const string IMPORT_FILE_NAME_CUSTOMER_GROUP_PRODUCT_LIST = 'customer_group_to_product_list.csv';
 
     protected const string SORT_FIELD_NAME = 'name';
-
-    /**
-     * @uses \Spryker\Zed\CompanyRole\CompanyRoleConfig::DEFAULT_ADMIN_ROLE_NAME
-     */
-    protected const string DEFAULT_ADMIN_ROLE_NAME = 'Administrator';
 
     /**
      * Specification:
@@ -222,10 +216,11 @@ class CustomerExperienceManagementConfig extends AbstractBundleConfig
 
     /**
      * Specification:
-     * - Returns the company roles the company business unit CSV import creates for every new company.
+     * - Returns the company roles the company business unit CSV import can create for a new company.
      * - Each role carries its name, whether it is the default role, and the keys of its permissions.
-     * - A permission key that is not registered in the shop is skipped.
-     * - Mirrors `\Spryker\Zed\CompanyRole\CompanyRoleConfig::getPredefinedCompanyRoles()`.
+     * - Returns no roles by default: the import then uses `\Spryker\Zed\CompanyRole\Business\CompanyRoleFacadeInterface::getPredefinedCompanyRoles()`,
+     *   the roles the Back Office creates for a new company.
+     * - Override it only when imported companies need other roles than companies created in the Back Office.
      *
      * @api
      *
@@ -233,30 +228,7 @@ class CustomerExperienceManagementConfig extends AbstractBundleConfig
      */
     public function getPredefinedCompanyRoles(): array
     {
-        return [
-            $this->getAdminRole(),
-        ];
-    }
-
-    /**
-     * Specification:
-     * - Returns the permission keys of the administrator role the company business unit CSV import creates.
-     *
-     * @api
-     *
-     * @return array<string>
-     */
-    public function getAdminRolePermissionKeys(): array
-    {
         return [];
-    }
-
-    protected function getAdminRole(): CompanyRoleTransfer
-    {
-        return (new CompanyRoleTransfer())
-            ->setName(static::DEFAULT_ADMIN_ROLE_NAME)
-            ->setIsDefault(true)
-            ->setPermissionCollection($this->createPermissionCollectionFromPermissionKeys($this->getAdminRolePermissionKeys()));
     }
 
     /**

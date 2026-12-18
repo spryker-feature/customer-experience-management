@@ -43,3 +43,6 @@ Type,Type
 "Product list IDs not assigned to the customer group: %ids%.","Product list IDs not assigned to the customer group: %ids%."
 "Unable to delete Product List since it's used by Customer Group ""%customer_group%"".","Unable to delete Product List since it's used by Customer Group ""%customer_group%""."
 "Customer Group","Customer Group"
+"Company Roles and Permissions","Company Roles and Permissions"
+"Roles to create for new companies","Roles to create for new companies"
+"Each new company this job imports gets the selected roles with their permissions. Existing companies are not changed.","Each new company this job imports gets the selected roles with their permissions. Existing companies are not changed."

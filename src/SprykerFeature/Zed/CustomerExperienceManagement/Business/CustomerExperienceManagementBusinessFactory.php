@@ -13,6 +13,7 @@ use Generated\Shared\Transfer\DataImporterConfigurationTransfer;
 use Generated\Shared\Transfer\DataImporterDataSourceConfigurationTransfer;
 use Spryker\Zed\Company\Business\CompanyFacadeInterface;
 use Spryker\Zed\CompanyBusinessUnit\Business\CompanyBusinessUnitFacadeInterface;
+use Spryker\Zed\CompanyRole\Business\CompanyRoleFacadeInterface;
 use Spryker\Zed\Customer\Business\CustomerFacadeInterface;
 use Spryker\Zed\CustomerGroup\Business\CustomerGroupFacadeInterface;
 use Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ColumnPlaceholderProviderInterface;
@@ -39,6 +40,8 @@ use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Reader\C
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Reader\CompanyBusinessUnit\CompanyBusinessUnitReaderInterface;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Reader\CompanyBusinessUnit\CompanyBusinessUnitRowReader;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Reader\CompanyBusinessUnit\CompanyBusinessUnitRowReaderInterface;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Reader\CompanyBusinessUnit\PredefinedCompanyRoleReader;
+use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Reader\CompanyBusinessUnit\PredefinedCompanyRoleReaderInterface;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Step\CompanyBusinessUnitKeyToIdCompanyBusinessUnitStep;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Step\CompanyKeyToIdCompanyStep;
 use SprykerFeature\Zed\CustomerExperienceManagement\Business\DataImport\Step\CustomerGroupNameToIdCustomerGroupStep;
@@ -384,6 +387,7 @@ class CustomerExperienceManagementBusinessFactory extends AbstractBusinessFactor
             $this->createCompanyBusinessUnitRowReader(),
             $this->createCompanyWriter(),
             $this->createCompanyBusinessUnitWriter(),
+            $this->createPredefinedCompanyRoleReader(),
         );
     }
 
@@ -438,10 +442,12 @@ class CustomerExperienceManagementBusinessFactory extends AbstractBusinessFactor
 
     public function createCompanyWriter(): CompanyWriterInterface
     {
-        return new CompanyWriter(
-            $this->createCompanyBusinessUnitRowReader(),
-            $this->getConfig(),
-        );
+        return new CompanyWriter($this->createCompanyBusinessUnitRowReader());
+    }
+
+    public function createPredefinedCompanyRoleReader(): PredefinedCompanyRoleReaderInterface
+    {
+        return new PredefinedCompanyRoleReader($this->getConfig(), $this->getCompanyRoleFacade());
     }
 
     public function createCompanyBusinessUnitWriter(): CompanyBusinessUnitWriterInterface
@@ -503,5 +509,10 @@ class CustomerExperienceManagementBusinessFactory extends AbstractBusinessFactor
     public function getCompanyBusinessUnitFacade(): CompanyBusinessUnitFacadeInterface
     {
         return $this->getProvidedDependency(CustomerExperienceManagementDependencyProvider::FACADE_COMPANY_BUSINESS_UNIT);
+    }
+
+    public function getCompanyRoleFacade(): CompanyRoleFacadeInterface
+    {
+        return $this->getProvidedDependency(CustomerExperienceManagementDependencyProvider::FACADE_COMPANY_ROLE);
     }
 }

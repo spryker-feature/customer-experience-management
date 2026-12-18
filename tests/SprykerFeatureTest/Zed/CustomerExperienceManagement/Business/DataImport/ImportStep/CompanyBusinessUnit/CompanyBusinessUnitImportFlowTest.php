@@ -10,11 +10,14 @@ declare(strict_types=1);
 namespace SprykerFeatureTest\Zed\CustomerExperienceManagement\Business\DataImport\ImportStep\CompanyBusinessUnit;
 
 use Codeception\Test\Unit;
+use Generated\Shared\Transfer\CompanyRoleTransfer;
 use Generated\Shared\Transfer\CompanyTransfer;
 use Orm\Zed\Company\Persistence\SpyCompanyQuery;
 use Orm\Zed\CompanyBusinessUnit\Persistence\SpyCompanyBusinessUnitQuery;
 use Spryker\Zed\Company\Dependency\CompanyEvents;
+use Spryker\Zed\CompanyRole\Business\CompanyRoleFacadeInterface;
 use Spryker\Zed\DataExchangeExtension\Dependency\Plugin\CacheResettableImportStepInterface;
+use SprykerFeature\Zed\CustomerExperienceManagement\CustomerExperienceManagementDependencyProvider;
 use SprykerFeatureTest\Zed\CustomerExperienceManagement\CustomerExperienceManagementBusinessTester;
 
 /**
@@ -83,6 +86,16 @@ class CompanyBusinessUnitImportFlowTest extends Unit
     protected const string HEADER_ADDRESS_CITY_1 = 'Address City (1)';
 
     protected const string HEADER_ADDRESS_COMMENT_1 = 'Address Comment (1)';
+
+    protected const string STEP_KEY_COMPANY_ROLES = 'company_roles';
+
+    protected const string CONFIGURATION_KEY_ROLE_NAMES = 'role_names';
+
+    protected const string ROLE_NAME_ADMINISTRATOR = 'csv-test-administrator';
+
+    protected const string ROLE_NAME_BUYER = 'csv-test-buyer';
+
+    protected const string ROLE_NAME_APPROVER = 'csv-test-approver';
 
     protected CustomerExperienceManagementBusinessTester $tester;
 
@@ -337,6 +350,138 @@ class CompanyBusinessUnitImportFlowTest extends Unit
         $this->assertSame($idParentWithoutCode, $this->tester->findCompanyBusinessUnitEntityByKey(static::BUSINESS_UNIT_NORDWIND_SALES)->getFkParentCompanyBusinessUnit());
     }
 
+    public function testCreatesTheBackOfficeRolesOfTheCompanyRoleModuleWhenTheProjectDefinesNoImportRoles(): void
+    {
+        // Arrange
+        [$rows, $propertyNamesInFile] = $this->tester->mapCompanyBusinessUnitRows([2 => $this->buildNordwindRow(static::BUSINESS_UNIT_NORDWIND_HQ, '')]);
+        $expectedDefaultFlagsIndexedByName = [];
+
+        foreach ($this->tester->getLocator()->companyRole()->facade()->getPredefinedCompanyRoles() as $companyRoleTransfer) {
+            $expectedDefaultFlagsIndexedByName[$companyRoleTransfer->getNameOrFail()] = (bool)$companyRoleTransfer->getIsDefault();
+        }
+
+        // Act
+        $errorsByRow = $this->runImport($rows, $propertyNamesInFile);
+
+        // Assert
+        $this->assertSame([], $errorsByRow);
+        $this->assertTrue($expectedDefaultFlagsIndexedByName['Administrator'] ?? false, 'the CompanyRole module predefines the default Administrator role');
+        $this->assertSame($expectedDefaultFlagsIndexedByName, $this->tester->getCompanyRoleDefaultFlagsIndexedByName(static::COMPANY_NORDWIND));
+    }
+
+    public function testCreatesTheDefaultRoleAndTheRolesTheJobSelectsForANewCompany(): void
+    {
+        // Arrange
+        $this->mockPredefinedCompanyRoles();
+        [$rows, $propertyNamesInFile] = $this->tester->mapCompanyBusinessUnitRows([2 => $this->buildNordwindRow(static::BUSINESS_UNIT_NORDWIND_HQ, '')]);
+
+        // Act
+        $errorsByRow = $this->runImport($rows, $propertyNamesInFile, [static::STEP_KEY_COMPANY_ROLES => [static::CONFIGURATION_KEY_ROLE_NAMES => [static::ROLE_NAME_APPROVER]]]);
+
+        // Assert
+        $this->assertSame([], $errorsByRow);
+        $this->assertSame(
+            [static::ROLE_NAME_ADMINISTRATOR => true, static::ROLE_NAME_APPROVER => false],
+            $this->tester->getCompanyRoleDefaultFlagsIndexedByName(static::COMPANY_NORDWIND),
+        );
+    }
+
+    public function testCreatesOnlyTheDefaultRoleWhenTheJobSelectsNoRole(): void
+    {
+        // Arrange
+        $this->mockPredefinedCompanyRoles();
+        [$rows, $propertyNamesInFile] = $this->tester->mapCompanyBusinessUnitRows([2 => $this->buildNordwindRow(static::BUSINESS_UNIT_NORDWIND_HQ, '')]);
+
+        // Act
+        $errorsByRow = $this->runImport($rows, $propertyNamesInFile, [static::STEP_KEY_COMPANY_ROLES => [static::CONFIGURATION_KEY_ROLE_NAMES => []]]);
+
+        // Assert
+        $this->assertSame([], $errorsByRow);
+        $this->assertSame([static::ROLE_NAME_ADMINISTRATOR => true], $this->tester->getCompanyRoleDefaultFlagsIndexedByName(static::COMPANY_NORDWIND));
+    }
+
+    public function testCreatesEveryPredefinedRoleWhenTheJobHasNoRoleConfiguration(): void
+    {
+        // Arrange
+        $this->mockPredefinedCompanyRoles();
+        [$rows, $propertyNamesInFile] = $this->tester->mapCompanyBusinessUnitRows([2 => $this->buildNordwindRow(static::BUSINESS_UNIT_NORDWIND_HQ, '')]);
+
+        // Act
+        $errorsByRow = $this->runImport($rows, $propertyNamesInFile);
+
+        // Assert
+        $this->assertSame([], $errorsByRow);
+        $this->assertSame(
+            [static::ROLE_NAME_ADMINISTRATOR => true, static::ROLE_NAME_BUYER => false, static::ROLE_NAME_APPROVER => false],
+            $this->tester->getCompanyRoleDefaultFlagsIndexedByName(static::COMPANY_NORDWIND),
+        );
+    }
+
+    public function testSkipsASelectedRoleNameThatIsNoLongerPredefinedAndStillCreatesTheDefaultRole(): void
+    {
+        // Arrange
+        $this->mockPredefinedCompanyRoles();
+        [$rows, $propertyNamesInFile] = $this->tester->mapCompanyBusinessUnitRows([2 => $this->buildNordwindRow(static::BUSINESS_UNIT_NORDWIND_HQ, '')]);
+
+        // Act
+        $errorsByRow = $this->runImport($rows, $propertyNamesInFile, [static::STEP_KEY_COMPANY_ROLES => [static::CONFIGURATION_KEY_ROLE_NAMES => ['csv-test-renamed-role']]]);
+
+        // Assert
+        $this->assertSame([], $errorsByRow);
+        $this->assertSame([static::ROLE_NAME_ADMINISTRATOR => true], $this->tester->getCompanyRoleDefaultFlagsIndexedByName(static::COMPANY_NORDWIND));
+    }
+
+    public function testOffersThePredefinedRolesAsTheJobConfigurationWithTheDefaultRoleDisabledAndPreselectsTheOthers(): void
+    {
+        // Arrange
+        $this->mockPredefinedCompanyRoles();
+
+        // Act
+        $dataExchangeStepConfigurationCollectionTransfer = $this->tester->getBusinessFactory()->createCompanyBusinessUnitWriteStep()->getStepConfiguration();
+
+        // Assert
+        $this->assertSame(static::STEP_KEY_COMPANY_ROLES, $dataExchangeStepConfigurationCollectionTransfer->getStepKey());
+        $dataExchangeStepConfigurationTransfer = $dataExchangeStepConfigurationCollectionTransfer->getConfigurations()->offsetGet(0);
+        $this->assertSame(static::CONFIGURATION_KEY_ROLE_NAMES, $dataExchangeStepConfigurationTransfer->getConfigurationKey());
+        $this->assertSame('multiselect', $dataExchangeStepConfigurationTransfer->getConfigurationType());
+        $this->assertFalse($dataExchangeStepConfigurationTransfer->getIsConfigurationRequired());
+        $this->assertSame([static::ROLE_NAME_BUYER, static::ROLE_NAME_APPROVER], $dataExchangeStepConfigurationTransfer->getDefaultConfigurationValues());
+        $optionDisabledFlagsIndexedByValue = [];
+
+        foreach ($dataExchangeStepConfigurationTransfer->getConfigurationOptions() as $dataExchangeStepConfigurationOptionTransfer) {
+            $optionDisabledFlagsIndexedByValue[$dataExchangeStepConfigurationOptionTransfer->getValue()] = (bool)$dataExchangeStepConfigurationOptionTransfer->getIsDisabled();
+        }
+
+        $this->assertSame(
+            [static::ROLE_NAME_ADMINISTRATOR => true, static::ROLE_NAME_BUYER => false, static::ROLE_NAME_APPROVER => false],
+            $optionDisabledFlagsIndexedByValue,
+        );
+    }
+
+    public function testDeclaresNoJobConfigurationWhenNoCompanyRoleIsPredefined(): void
+    {
+        // Arrange
+        $companyRoleFacadeMock = $this->createMock(CompanyRoleFacadeInterface::class);
+        $companyRoleFacadeMock->method('getPredefinedCompanyRoles')->willReturn([]);
+        $this->tester->mockConfigMethod('getPredefinedCompanyRoles', []);
+        $this->tester->setDependency(CustomerExperienceManagementDependencyProvider::FACADE_COMPANY_ROLE, $companyRoleFacadeMock);
+
+        // Act
+        $dataExchangeStepConfigurationCollectionTransfer = $this->tester->getBusinessFactory()->createCompanyBusinessUnitWriteStep()->getStepConfiguration();
+
+        // Assert
+        $this->assertCount(0, $dataExchangeStepConfigurationCollectionTransfer->getConfigurations());
+    }
+
+    protected function mockPredefinedCompanyRoles(): void
+    {
+        $this->tester->mockConfigMethod('getPredefinedCompanyRoles', [
+            (new CompanyRoleTransfer())->setName(static::ROLE_NAME_ADMINISTRATOR)->setIsDefault(true),
+            (new CompanyRoleTransfer())->setName(static::ROLE_NAME_BUYER),
+            (new CompanyRoleTransfer())->setName(static::ROLE_NAME_APPROVER),
+        ]);
+    }
+
     /**
      * @return array<string, string>
      */
@@ -368,24 +513,27 @@ class CompanyBusinessUnitImportFlowTest extends Unit
     /**
      * @param array<int, array<string, string>> $rows
      * @param array<string, string> $propertyNamesInFile
+     * @param array<string, mixed> $importJobConfiguration
      *
      * @return array<int, array<string>>
      */
-    protected function runImport(array $rows, array $propertyNamesInFile): array
+    protected function runImport(array $rows, array $propertyNamesInFile, array $importJobConfiguration = []): array
     {
-        return $this->runStepsForBatch($this->tester->getBusinessFactory()->createCompanyBusinessUnitImportSteps(), $rows, $propertyNamesInFile);
+        return $this->runStepsForBatch($this->tester->getBusinessFactory()->createCompanyBusinessUnitImportSteps(), $rows, $propertyNamesInFile, $importJobConfiguration);
     }
 
     /**
      * @param array<\Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ImportStepInterface> $steps
      * @param array<int, array<string, string>> $rows
      * @param array<string, string> $propertyNamesInFile
+     * @param array<string, mixed> $importJobConfiguration
      *
      * @return array<int, array<string>>
      */
-    protected function runStepsForBatch(array $steps, array $rows, array $propertyNamesInFile): array
+    protected function runStepsForBatch(array $steps, array $rows, array $propertyNamesInFile, array $importJobConfiguration = []): array
     {
-        $importStepRequestTransfer = $this->tester->createCompanyBusinessUnitImportStepRequest($rows, $propertyNamesInFile);
+        $importStepRequestTransfer = $this->tester->createCompanyBusinessUnitImportStepRequest($rows, $propertyNamesInFile)
+            ->setImportJobConfiguration($importJobConfiguration);
         $errorsByRow = [];
         $this->publishedEntityIdsByEventName = [];
 

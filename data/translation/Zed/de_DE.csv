@@ -43,3 +43,6 @@ Type,Typ
 "Product list IDs not assigned to the customer group: %ids%.","Produktlisten-IDs, die der Kundengruppe nicht zugewiesen sind: %ids%."
 "Unable to delete Product List since it's used by Customer Group ""%customer_group%"".","Die Produktliste kann nicht gelöscht werden, da sie von der Kundengruppe ""%customer_group%"" verwendet wird."
 "Customer Group",Kundengruppe
+"Company Roles and Permissions","Unternehmensrollen und Berechtigungen"
+"Roles to create for new companies","Rollen für neue Unternehmen"
+"Each new company this job imports gets the selected roles with their permissions. Existing companies are not changed.","Jedes neue Unternehmen, das dieser Job importiert, erhält die ausgewählten Rollen mit ihren Berechtigungen. Bestehende Unternehmen werden nicht geändert."

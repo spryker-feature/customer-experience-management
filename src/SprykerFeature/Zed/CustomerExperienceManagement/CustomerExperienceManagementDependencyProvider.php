@@ -16,6 +16,7 @@ use Orm\Zed\CustomerGroup\Persistence\SpyCustomerGroupToCustomerQuery;
 use Orm\Zed\ProductList\Persistence\SpyProductListQuery;
 use Spryker\Zed\Company\Business\CompanyFacadeInterface;
 use Spryker\Zed\CompanyBusinessUnit\Business\CompanyBusinessUnitFacadeInterface;
+use Spryker\Zed\CompanyRole\Business\CompanyRoleFacadeInterface;
 use Spryker\Zed\Customer\Business\CustomerFacadeInterface;
 use Spryker\Zed\CustomerGroup\Business\CustomerGroupFacadeInterface;
 use Spryker\Zed\Kernel\AbstractBundleDependencyProvider;
@@ -41,6 +42,8 @@ class CustomerExperienceManagementDependencyProvider extends AbstractBundleDepen
 
     public const string FACADE_COMPANY_BUSINESS_UNIT = 'FACADE_COMPANY_BUSINESS_UNIT';
 
+    public const string FACADE_COMPANY_ROLE = 'FACADE_COMPANY_ROLE';
+
     public function provideBusinessLayerDependencies(Container $container): Container
     {
         $container = parent::provideBusinessLayerDependencies($container);
@@ -48,6 +51,7 @@ class CustomerExperienceManagementDependencyProvider extends AbstractBundleDepen
         $container = $this->addCustomerFacade($container);
         $container = $this->addCompanyFacade($container);
         $container = $this->addCompanyBusinessUnitFacade($container);
+        $container = $this->addCompanyRoleFacade($container);
         $container = $this->addCustomerGroupFacade($container);
 
         return $container;
@@ -99,6 +103,15 @@ class CustomerExperienceManagementDependencyProvider extends AbstractBundleDepen
     {
         $container->set(static::FACADE_COMPANY_BUSINESS_UNIT, static function (Container $container): CompanyBusinessUnitFacadeInterface {
             return $container->getLocator()->companyBusinessUnit()->facade();
+        });
+
+        return $container;
+    }
+
+    protected function addCompanyRoleFacade(Container $container): Container
+    {
+        $container->set(static::FACADE_COMPANY_ROLE, static function (Container $container): CompanyRoleFacadeInterface {
+            return $container->getLocator()->companyRole()->facade();
         });
 
         return $container;
